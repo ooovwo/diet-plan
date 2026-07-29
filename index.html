@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>每日饮食 & 补剂计划表</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ====== 主题1：莫兰迪低饱和（默认） ====== */
+  body[data-theme="morandi"] {
+    --sleep: #7c93ae; --sleep-bg: #eef1f5; --sleep-title: #4a5a73;
+    --breakfast: #c89b9b; --breakfast-bg: #f7f0f0; --breakfast-title: #8a6868;
+    --lunch: #8ba888; --lunch-bg: #eef2ee; --lunch-title: #5a6b58;
+    --dinner: #a99dc4; --dinner-bg: #f2f0f7; --dinner-title: #6b5f8a;
+    --daily: #9db5c4; --daily-bg: #eef3f6; --daily-title: #5a7384;
+    --notes: #a8a29e; --notes-bg: #f5f3f1; --notes-title: #57534e;
+    --page-bg: #f5f5f3; --page-ink: #2c2c2c;
+  }
+
+  /* ====== 主题2：清新糖果色 ====== */
+  body[data-theme="candy"] {
+    --sleep: #38bdf8; --sleep-bg: #f0f9ff; --sleep-title: #0284c7;
+    --breakfast: #fb7185; --breakfast-bg: #fff1f2; --breakfast-title: #be123c;
+    --lunch: #34d399; --lunch-bg: #ecfdf5; --lunch-title: #059669;
+    --dinner: #fbbf24; --dinner-bg: #fffbeb; --dinner-title: #b45309;
+    --daily: #c084fc; --daily-bg: #faf5ff; --daily-title: #7e22ce;
+    --notes: #94a3b8; --notes-bg: #f1f5f9; --notes-title: #475569;
+    --page-bg: #fafafa; --page-ink: #1a1a1a;
+  }
+
+  /* ====== 主题3：暖色食欲感 ====== */
+  body[data-theme="warm"] {
+    --sleep: #8b5cf6; --sleep-bg: #f5f3ff; --sleep-title: #5b21b6;
+    --breakfast: #ef4444; --breakfast-bg: #fef2f2; --breakfast-title: #b91c1c;
+    --lunch: #f97316; --lunch-bg: #fff7ed; --lunch-title: #c2410c;
+    --dinner: #b45309; --dinner-bg: #fef3c7; --dinner-title: #78350f;
+    --daily: #ec4899; --daily-bg: #fdf2f8; --daily-title: #9d174d;
+    --notes: #78716c; --notes-bg: #f5f5f4; --notes-title: #44403c;
+    --page-bg: #fefcf8; --page-ink: #292524;
+  }
+
+  /* ====== 主题4：深色护眼 ====== */
+  body[data-theme="dark"] {
+    --sleep: #7c93ae; --sleep-bg: #1e2838; --sleep-title: #a8c0d8;
+    --breakfast: #e8a87c; --breakfast-bg: #2a2018; --breakfast-title: #f0c4a0;
+    --lunch: #85c1a5; --lunch-bg: #18261e; --lunch-title: #a8dcc0;
+    --dinner: #a8c5e8; --dinner-bg: #1a2438; --dinner-title: #c0d8f0;
+    --daily: #c39bd3; --daily-bg: #241c30; --daily-title: #d8b8e8;
+    --notes: #95a5a6; --notes-bg: #1e1e1e; --notes-title: #b8c4c5;
+    --page-bg: #121212; --page-ink: #e0e0e0;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--page-bg, #f8fafc);
+    padding: 16px;
+    color: var(--page-ink, #1a1a1a);
+    line-height: 1.6;
+    padding-bottom: 100px;
+    transition: background 0.3s, color 0.3s;
+  }
+  .container { max-width: 720px; margin: 0 auto; }
+  h1 { text-align: center; margin-bottom: 12px; color: var(--page-ink, #2c3e50); font-size: 20px; cursor: default; user-select: none; -webkit-user-select: none; }
+
+  .toolbar {
+    display: none;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .toolbar.unlocked { display: flex; }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-primary { background: #3b82f6; color: #fff; }
+  .btn-primary:active { background: #2563eb; transform: scale(0.96); }
+  .btn-success { background: #10b981; color: #fff; }
+  .btn-success:active { background: #059669; transform: scale(0.96); }
+  .btn-danger { background: #ef4444; color: #fff; }
+  .btn-danger:active { background: #dc2626; transform: scale(0.96); }
+  .btn-secondary { background: #e5e7eb; color: #374151; }
+  .btn-secondary:active { background: #d1d5db; transform: scale(0.96); }
+
+  .theme-switcher {
+    display: none;
+    align-items: center;
+    gap: 6px;
+  }
+  .theme-switcher.unlocked { display: inline-flex; }
+  .theme-switcher label { font-size: 12px; color: #6b7280; font-weight: 600; }
+  .theme-select {
+    border: 1px solid #d1d5db; border-radius: 8px;
+    padding: 6px 10px; font-size: 13px; font-family: inherit;
+    background: #fff; color: #374151; cursor: pointer; outline: none;
+  }
+  .theme-select:focus { border-color: #3b82f6; }
+  body[data-theme="dark"] .theme-select { background: #2a2a2a; color: #e0e0e0; border-color: #444; }
+
+  .mode-badge {
+    text-align: center;
+    font-size: 12px;
+    color: #6b7280;
+    margin-bottom: 8px;
+  }
+  .mode-badge span { font-weight: 700; }
+  .mode-view { color: #059669; }
+  .mode-edit { color: #dc2626; }
+
+  .cloud-status {
+    text-align: center;
+    font-size: 11px;
+    margin-bottom: 16px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    display: inline-block;
+    margin-left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .cloud-status.online { background: #d1fae5; color: #065f46; }
+  .cloud-status.offline { background: #fef3c7; color: #92400e; }
+  .cloud-status.syncing { background: #dbeafe; color: #1e40af; }
+  .cloud-status.error { background: #fee2e2; color: #991b1b; }
+
+  .card {
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    border-left: 5px solid;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    background: rgba(255,255,255,0.88);
+  }
+  body[data-theme="dark"] .card { background: rgba(30,30,30,0.6); box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+  .card-title {
+    font-weight: 700;
+    font-size: 17px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-title .add-btn {
+    margin-left: auto;
+    background: rgba(255,255,255,0.6);
+    border: 1px dashed currentColor;
+    border-radius: 6px;
+    padding: 2px 10px;
+    font-size: 12px;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .card:hover .add-btn, .card .add-btn.visible { opacity: 1; }
+  .card .add-btn:active { transform: scale(0.95); }
+
+  .food-list { display: flex; flex-direction: column; gap: 0; }
+  .food-item {
+    display: flex; align-items: baseline; gap: 8px;
+    padding: 10px 6px; border-bottom: 1px solid rgba(0,0,0,0.06);
+    font-size: 16px; line-height: 1.5;
+    border-radius: 6px; margin: 1px 0;
+    transition: background 0.15s;
+  }
+  .food-item:nth-child(even) { background: rgba(0,0,0,0.04); }
+  .food-item:hover { background: rgba(59,130,246,0.1); }
+  body[data-theme="dark"] .food-item:nth-child(even) { background: rgba(255,255,255,0.05); }
+  body[data-theme="dark"] .food-item:hover { background: rgba(255,255,255,0.1); }
+  .food-item:last-child { border-bottom: none; }
+  .food-item .item-name {
+    color: var(--page-ink); flex-shrink: 0; max-width: 55%;
+    word-break: break-all;
+  }
+  .food-item .item-sep { color: currentColor; opacity: 0.35; flex-shrink: 0; }
+  .food-item .item-value {
+    color: var(--page-ink); font-weight: 700; flex: 1;
+    word-break: break-all;
+  }
+
+  .divider { border-top: 1px dashed #e5e7eb; margin: 8px 0; }
+  .sup-label { font-weight: 700; padding: 8px 0 4px; font-size: 15px; }
+
+  .sleep { border-color: var(--sleep); } .sleep .card-title { color: var(--sleep-title); } .sleep { background: var(--sleep-bg); }
+  .breakfast { border-color: var(--breakfast); } .breakfast .card-title { color: var(--breakfast-title); } .breakfast { background: var(--breakfast-bg); }
+  .lunch { border-color: var(--lunch); } .lunch .card-title { color: var(--lunch-title); } .lunch { background: var(--lunch-bg); }
+  .dinner { border-color: var(--dinner); } .dinner .card-title { color: var(--dinner-title); } .dinner { background: var(--dinner-bg); }
+  .daily { border-color: var(--daily); } .daily .card-title { color: var(--daily-title); } .daily { background: var(--daily-bg); }
+  .notes { border-color: var(--notes); } .notes .card-title { color: var(--notes-title); } .notes { background: var(--notes-bg); }
+  .notes-body { font-size: 15px; color: var(--page-ink); line-height: 1.8; }
+  .notes-body strong { color: var(--page-ink); font-weight: 700; }
+
+  body.editing .card { border-left-width: 5px; }
+  body.editing .food-item { padding: 5px 2px; }
+
+  .edit-input {
+    width: 100%;
+    min-width: 60px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 16px;
+    font-family: inherit;
+    background: #fff;
+    outline: none;
+    -webkit-appearance: none;
+    -webkit-user-select: text;
+    user-select: text;
+    text-align: left;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .edit-input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+  .edit-input.name { color: var(--page-ink); }
+  .edit-input.value { color: var(--page-ink); font-weight: 700; text-align: left; }
+
+  /* 点击弹出的编辑单元格 */
+  .edit-cell {
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 16px;
+    min-height: 38px;
+    cursor: pointer;
+    word-break: break-all;
+    background: rgba(255,255,255,0.85);
+    -webkit-tap-highlight-color: transparent;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    line-height: 1.4;
+  }
+  .edit-cell:active { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.15); }
+  .edit-cell.name { color: var(--page-ink); }
+  .edit-cell.value { color: var(--page-ink); font-weight: 700; }
+  .edit-cell .placeholder { color: var(--page-ink); opacity: 0.35; font-weight: normal; }
+
+  /* 居中编辑弹窗 */
+  .edit-modal {
+    position: fixed; inset: 0; z-index: 2000;
+    background: rgba(0,0,0,0.4);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .edit-modal.show { opacity: 1; pointer-events: auto; }
+  .edit-box {
+    background: #fff; border-radius: 16px; padding: 24px;
+    width: min(92%, 420px); box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .edit-box h3 { text-align: center; margin-bottom: 16px; font-size: 16px; color: #2c3e50; }
+  .edit-textarea {
+    width: 100%; border: 2px solid #e5e7eb; border-radius: 10px;
+    padding: 14px; font-size: 16px; font-family: inherit;
+    outline: none; margin-bottom: 16px; resize: none;
+    min-height: 100px; line-height: 1.6; word-break: break-all;
+    box-sizing: border-box;
+  }
+  .edit-textarea:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+  .edit-actions { display: flex; gap: 10px; }
+  .edit-actions .btn { flex: 1; padding: 10px; }
+
+  .row-actions { display: flex; gap: 4px; align-items: center; opacity: 0; transition: opacity 0.2s; flex-shrink: 0; }
+  .food-item:hover .row-actions, .food-item .row-actions.visible { opacity: 1; }
+  .row-btn {
+    border: none; border-radius: 6px; width: 26px; height: 26px;
+    font-size: 16px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .row-btn.del { background: #fee2e2; color: #dc2626; }
+  .row-btn.del:active { background: #fecaca; }
+  .row-btn.up, .row-btn.down { background: #e5e7eb; color: #6b7280; font-size: 12px; }
+  .row-btn.up:active, .row-btn.down:active { background: #d1d5db; }
+
+  .sleep-row { background: rgba(99,102,241,0.03); border-radius: 6px; }
+  .notes-row { background: transparent; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #1f2937; color: #fff; padding: 12px 24px;
+    border-radius: 12px; font-size: 14px; font-weight: 500;
+    z-index: 1000; opacity: 0; transition: all 0.3s ease;
+    white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  .pwd-modal {
+    position: fixed; inset: 0; z-index: 2000;
+    background: rgba(0,0,0,0.4);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .pwd-modal.show { opacity: 1; pointer-events: auto; }
+  .pwd-box {
+    background: #fff; border-radius: 16px; padding: 24px;
+    width: min(90%, 340px); box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .pwd-box h3 { text-align: center; margin-bottom: 16px; font-size: 16px; color: #2c3e50; }
+  .pwd-box input {
+    width: 100%; border: 2px solid #e5e7eb; border-radius: 10px;
+    padding: 12px 14px; font-size: 16px; text-align: center;
+    letter-spacing: 2px; outline: none; margin-bottom: 16px;
+  }
+  .pwd-box input:focus { border-color: #3b82f6; }
+  .pwd-box .pwd-actions { display: flex; gap: 10px; }
+  .pwd-box .btn { flex: 1; padding: 10px; }
+  .pwd-box .pwd-hint { text-align:center; font-size:11px; color:#9ca3af; margin-top:10px; }
+
+  .token-modal {
+    position: fixed; inset: 0; z-index: 2000;
+    background: rgba(0,0,0,0.4);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .token-modal.show { opacity: 1; pointer-events: auto; }
+  .token-box {
+    background: #fff; border-radius: 16px; padding: 24px;
+    width: min(92%, 400px); box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .token-box h3 { text-align: center; margin-bottom: 12px; font-size: 16px; color: #2c3e50; }
+  .token-box p { font-size: 12px; color: #6b7280; margin-bottom: 12px; line-height: 1.6; }
+  .token-box input {
+    width: 100%; border: 2px solid #e5e7eb; border-radius: 10px;
+    padding: 12px 14px; font-size: 14px; outline: none; margin-bottom: 16px;
+    box-sizing: border-box;
+  }
+  .token-box input:focus { border-color: #3b82f6; }
+  .token-box .token-actions { display: flex; gap: 10px; }
+  .token-box .token-actions .btn { flex: 1; padding: 10px; }
+  .token-status { font-size: 11px; text-align: center; margin-top: 8px; }
+  .token-status.set { color: #059669; }
+  .token-status.unset { color: #dc2626; }
+
+  .loading-overlay {
+    position: fixed; inset: 0; z-index: 3000;
+    background: rgba(255,255,255,0.8);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .loading-overlay.show { opacity: 1; pointer-events: auto; }
+  .loading-overlay .spinner {
+    width: 40px; height: 40px;
+    border: 4px solid #e5e7eb;
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 480px) {
+    body { padding: 12px; padding-bottom: 100px; }
+    h1 { font-size: 19px; }
+    .btn { padding: 8px 14px; font-size: 13px; }
+    .card { padding: 12px 14px; }
+    .food-item { font-size: 15px; gap: 6px; padding: 8px 4px; }
+    .food-item .item-name { max-width: 50%; }
+    .card-title { font-size: 16px; }
+    .sup-label { font-size: 14px; }
+    .notes-body { font-size: 14px; }
+    .edit-input, .edit-cell { font-size: 16px; padding: 6px 10px; }
+    .edit-textarea { font-size: 16px; }
+  }
+</style>
+</head>
+<body data-theme="morandi">
+<div class="container">
+  <h1 id="mainTitle">📋 每日饮食 & 补剂计划表</h1>
+
+  <div class="cloud-status syncing" id="cloudStatus">🔄 正在连接云端...</div>
+
+  <div class="toolbar" id="toolbar">
+    <button class="btn btn-primary" id="toggleBtn" onclick="toggleMode()">✏️ 进入编辑</button>
+    <button class="btn btn-success" id="saveBtn" onclick="saveData()" style="display:none;">☁️ 保存到云端</button>
+    <button class="btn btn-secondary" id="changePwdBtn" onclick="changePassword()" style="display:none;">🔐 修改密码</button>
+    <button class="btn btn-secondary" onclick="exportData()">📤 导出备份</button>
+    <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📥 导入备份</button>
+    <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)">
+    <button class="btn btn-danger" onclick="resetDefault()">🔄 恢复上次保存</button>
+    <button class="btn btn-secondary" id="tokenBtn" onclick="openTokenModal()" style="display:none;">🔑 设置Token</button>
+    <div class="theme-switcher" id="themeSwitcher">
+      <label>🎨</label>
+      <select class="theme-select" id="themeSelect" onchange="switchTheme(this.value)">
+        <option value="morandi">莫兰迪</option>
+        <option value="candy">糖果色</option>
+        <option value="warm">暖食欲</option>
+        <option value="dark">深色护眼</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="mode-badge" id="modeBadge">当前模式：<span class="mode-view">👁 只读查看</span></div>
+
+  <div id="app"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+</div>
+
+<div class="pwd-modal" id="pwdModal">
+  <div class="pwd-box">
+    <h3 id="pwdTitle">🔑 请输入密码</h3>
+    <input type="password" id="pwdInput" placeholder="输入密码" autocomplete="off">
+    <div class="pwd-actions">
+      <button class="btn btn-secondary" onclick="closePwdModal(false)">取消</button>
+      <button class="btn btn-primary" onclick="submitPwd()">确认</button>
+    </div>
+    <div class="pwd-hint" id="pwdHint"></div>
+  </div>
+</div>
+
+<div class="edit-modal" id="editModal">
+  <div class="edit-box">
+    <h3 id="editModalTitle">编辑</h3>
+    <textarea id="editTextarea" class="edit-textarea" rows="4" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"></textarea>
+    <div class="edit-actions">
+      <button class="btn btn-secondary" onclick="closeEditModal(false)">取消</button>
+      <button class="btn btn-primary" onclick="closeEditModal(true)">确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="token-modal" id="tokenModal">
+  <div class="token-box">
+    <h3>🔑 设置 GitHub Token</h3>
+    <p>用于保存数据到云端。Token 只存在本地浏览器，不会上传到任何地方。<br>生成地址：github.com/settings/tokens/new（只需勾选 gist 权限）</p>
+    <input type="password" id="tokenInput" placeholder="ghp_ 开头的 Token" autocomplete="off">
+    <div class="token-actions">
+      <button class="btn btn-secondary" onclick="closeTokenModal()">关闭</button>
+      <button class="btn btn-primary" onclick="saveToken()">保存 Token</button>
+    </div>
+    <div class="token-status unset" id="tokenStatus">⚠️ 未设置 Token，无法保存到云端</div>
+  </div>
+</div>
+
+<script>
+// ==================== GitHub Gist 云端配置 ====================
+const GIST_ID = 'b1924bd794d835bf59d72ee09379da8b';
+const GIST_FILE = 'diet-data.json';
+const GIST_API = 'https://api.github.com/gists';
+
+// Token 从 localStorage 读取，不硬编码在代码中
+function getGistToken() { return localStorage.getItem('gistToken') || ''; }
+function setGistToken(token) { localStorage.setItem('gistToken', token); }
+
+// ==================== 默认数据（离线回退） ====================
+const DEFAULT_DATA = {
+  "sleep": {
+    "title": "😴 睡眠",
+    "cls": "sleep",
+    "items": [
+      { "name": "睡眠时长", "value": "7-9 小时高质量睡眠" },
+      { "name": "作息时间", "value": "晚 11:00 睡，早 7:00-8:00 起" },
+      { "name": "原则", "value": "规律作息，睡不好一切都白搭" }
+    ]
+  },
+  "breakfast": {
+    "title": "🌅 早餐",
+    "cls": "breakfast",
+    "items": [
+      { "name": "煮鸡蛋（全蛋）", "value": "3 个（150 g）" },
+      { "name": "橄榄油", "value": "12 ml" },
+      { "name": "水煮鸡胸肉", "value": "1 小袋（45 g）" },
+      { "name": "香蕉", "value": "200 g" }
+    ],
+    "sups": [
+      { "name": "甘氨酸镁粉", "value": "1.5 g" },
+      { "name": "维生素 C", "value": "1 g" }
+    ]
+  },
+  "lunch": {
+    "title": "☀️ 午餐",
+    "cls": "lunch",
+    "items": [
+      { "name": "大米（全白米饭）", "value": "110 g" },
+      { "name": "橄榄油", "value": "15 ml" },
+      { "name": "水煮蛋白", "value": "1 袋（203 g）" },
+      { "name": "水煮鸡胸肉", "value": "1 小袋（45 g）" },
+      { "name": "蔬菜", "value": "250 g（西兰花）" },
+      { "name": "酸菜", "value": "20 g" },
+      { "name": "腐乳", "value": "0.5 块（全天最多 1 块）" },
+      { "name": "香辣蘸料粉", "value": "1 小袋（2 g）" },
+      { "name": "苹果醋 + 水", "value": "20 g + 100 ml（餐前最好，餐后也可）" }
+    ],
+    "sups": [
+      { "name": "甘氨酸镁粉", "value": "1.5 g" },
+      { "name": "D3K2", "value": "5000 IU × 1 粒" },
+      { "name": "复合维生素 B", "value": "1 片" },
+      { "name": "锌（吡啶甲酸锌）", "value": "20-30 mg" }
+    ]
+  },
+  "dinner": {
+    "title": "🌙 晚餐",
+    "cls": "dinner",
+    "items": [
+      { "name": "大米（少量白米）", "value": "50 g" },
+      { "name": "糙米（大量）", "value": "60 g（七色糙米）" },
+      { "name": "橄榄油", "value": "13 ml" },
+      { "name": "水煮蛋白", "value": "1 袋（203 g）" },
+      { "name": "水煮鸡胸肉", "value": "1 小袋（45 g）" },
+      { "name": "蔬菜", "value": "150 g（黄瓜）" },
+      { "name": "酸菜", "value": "20 g" },
+      { "name": "腐乳", "value": "0.5 块" },
+      { "name": "香辣蘸料粉", "value": "1 小袋（2 g）" },
+      { "name": "苹果醋 + 水", "value": "20 g + 100 ml" },
+      { "name": "柠檬酸钾粉", "value": "26 g（兑 500~1000 ml 水）" }
+    ],
+    "sups": [
+      { "name": "甘氨酸镁粉", "value": "2 g" },
+      { "name": "维生素 C", "value": "1 g" }
+    ]
+  },
+  "daily": {
+    "title": "💧 全天",
+    "cls": "daily",
+    "items": [
+      { "name": "饮水", "value": "≥ 3 升" },
+      { "name": "柠檬酸钾粉", "value": "26 g（晚餐 26 g，兑 500~1000 ml 水）" }
+    ]
+  },
+  "notes": {
+    "title": "📝 执行要点",
+    "cls": "notes",
+    "items": [
+      { "name": "•", "value": "不开火炒菜，以电饭煲、即食为主，简单快捷" },
+      { "name": "•", "value": "所有食物必须称量，吃够量、不吃多也不吃少" },
+      { "name": "•", "value": "蔬菜白水煮熟，撒少量调味料即可" },
+      { "name": "•", "value": "味道不好需要去习惯" }
+    ]
+  }
+};
+
+// 默认密码 salt + hash（密码: diet123）
+const DEFAULT_PWD_SALT = "cd1f45c429da175e6a9f8688de1c5e6a";
+const DEFAULT_PWD_HASH = "0c09c3271673c59b578655b680abdbf520641a1e855a1943ebc9b22c3e06550f";
+
+// ==================== 状态 ====================
+let isEditing = false;
+let unlocked = false;
+let data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+let ORIGINAL_DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
+let pwdSalt = DEFAULT_PWD_SALT;
+let pwdHash = DEFAULT_PWD_HASH;
+let pendingNewPwd = null;
+let pwdResolve = null;
+let isSaving = false;
+
+// ==================== 密码哈希工具 ====================
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function randomSalt() {
+  const arr = new Uint8Array(16);
+  crypto.getRandomValues(arr);
+  return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function verifyPassword(input) {
+  await new Promise(r => setTimeout(r, 800));
+  try {
+    if (pwdSalt === 'plain') {
+      // 明文模式（降级）
+      return input === pwdHash;
+    }
+    // SHA-256 + Salt 模式
+    const hash = await sha256Hex(pwdSalt + input);
+    return hash === pwdHash;
+  } catch(e) {
+    // crypto.subtle 出错时降级为明文比较
+    if (pwdSalt === 'plain') return input === pwdHash;
+    return false;
+  }
+}
+async function makePwdRecord(password) {
+  const salt = randomSalt();
+  const hash = await sha256Hex(salt + password);
+  return { salt, hash };
+}
+
+// ==================== GitHub Gist API ====================
+async function cloudRead() {
+  // 公开 Gist 读取不需要 token
+  const resp = await fetch(GIST_API + '/' + GIST_ID, {
+    method: 'GET',
+    headers: { 'Accept': 'application/vnd.github.v3+json' }
+  });
+  if (!resp.ok) throw new Error('读取失败 (' + resp.status + ')');
+  const gist = await resp.json();
+  const file = gist.files && gist.files[GIST_FILE];
+  if (!file || !file.content) throw new Error('数据文件不存在');
+  return JSON.parse(file.content);
+}
+
+async function cloudUpdate(binData) {
+  const token = getGistToken();
+  if (!token) throw new Error('未设置 GitHub Token，请点击 🔑 设置 Token');
+  const resp = await fetch(GIST_API + '/' + GIST_ID, {
+    method: 'PATCH',
+    headers: {
+      'Authorization': 'token ' + token,
+      'Accept': 'application/vnd.github.v3+json',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      files: { [GIST_FILE]: { content: JSON.stringify(binData) } }
+    })
+  });
+  if (resp.status === 401) throw new Error('Token 无效或已过期，请重新设置');
+  if (!resp.ok) throw new Error('保存失败 (' + resp.status + ')');
+  return await resp.json();
+}
+
+// ==================== 云端加载/保存 ====================
+async function loadFromCloud() {
+  try {
+    updateCloudStatus('syncing', '🔄 正从云端加载...');
+    const cloudData = await cloudRead();
+    if (cloudData && cloudData.dietData) {
+      data = cloudData.dietData;
+      ORIGINAL_DATA = JSON.parse(JSON.stringify(data));
+      if (cloudData.auth && cloudData.auth.salt && cloudData.auth.hash) {
+        pwdSalt = cloudData.auth.salt;
+        pwdHash = cloudData.auth.hash;
+      }
+      updateCloudStatus('online', '☁️ 云端已同步');
+      return true;
+    }
+  } catch (e) {
+    updateCloudStatus('error', '⚠️ 云端读取失败，使用本地数据');
+    showToast('⚠️ 云端加载失败，使用默认数据');
+  }
+  return false;
+}
+
+async function saveToCloud() {
+  if (isSaving) { showToast('⏳ 正在保存中...'); return false; }
+  isSaving = true;
+  showLoading(true);
+  updateCloudStatus('syncing', '🔄 正在保存到云端...');
+
+  // 先应用新密码（如果有），确保保存到云端的是新密码
+  if (pendingNewPwd) {
+    pwdSalt = pendingNewPwd.salt;
+    pwdHash = pendingNewPwd.hash;
+    pendingNewPwd = null;
+  }
+
+  const binData = {
+    dietData: data,
+    auth: { salt: pwdSalt, hash: pwdHash },
+    updatedAt: new Date().toISOString()
+  };
+
+  try {
+    await cloudUpdate(binData);
+    ORIGINAL_DATA = JSON.parse(JSON.stringify(data));
+    updateCloudStatus('online', '☁️ 云端已同步');
+    showToast('✅ 已保存到云端，所有设备同步更新');
+    return true;
+  } catch (e) {
+    updateCloudStatus('error', '⚠️ 保存失败: ' + e.message);
+    showToast('❌ 云端保存失败: ' + e.message);
+    return false;
+  } finally {
+    isSaving = false;
+    showLoading(false);
+  }
+}
+
+function updateCloudStatus(type, text) {
+  const el = document.getElementById('cloudStatus');
+  el.className = 'cloud-status ' + type;
+  el.textContent = text;
+}
+
+function showLoading(show) {
+  const el = document.getElementById('loadingOverlay');
+  if (show) el.classList.add('show');
+  else el.classList.remove('show');
+}
+
+// ==================== 初始化 ====================
+async function init() {
+  data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  ORIGINAL_DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  pwdSalt = DEFAULT_PWD_SALT;
+  pwdHash = DEFAULT_PWD_HASH;
+
+  if (!window.crypto || !crypto.subtle) {
+    document.getElementById('pwdHint').textContent = '⚠️ 当前环境不支持加密，已降级为明文验证';
+  }
+
+  render();
+  bindTitleUnlock();
+  loadTheme();
+
+  // 自动从云端加载
+  await loadFromCloud();
+  render();
+}
+
+// ==================== 主题切换 ====================
+function loadTheme() {
+  const saved = localStorage.getItem('dietTheme') || 'morandi';
+  applyTheme(saved);
+}
+function applyTheme(theme) {
+  document.body.setAttribute('data-theme', theme);
+  const sel = document.getElementById('themeSelect');
+  if (sel) sel.value = theme;
+}
+function switchTheme(theme) {
+  applyTheme(theme);
+  localStorage.setItem('dietTheme', theme);
+  showToast('🎨 已切换主题');
+}
+
+// ==================== 连点标题3次解锁 ====================
+function bindTitleUnlock() {
+  let clicks = 0;
+  let timer = null;
+  const title = document.getElementById('mainTitle');
+  title.addEventListener('click', () => {
+    clicks++;
+    clearTimeout(timer);
+    timer = setTimeout(() => { clicks = 0; }, 600);
+    if (clicks >= 3) {
+      clicks = 0;
+      attemptUnlock();
+    }
+  });
+}
+
+async function attemptUnlock() {
+  if (unlocked) { showToast('✅ 已解锁，可使用上方按钮'); return; }
+  const input = await showPwdModal('🔑 请输入密码');
+  if (input === null) return;
+  const ok = await verifyPassword(input);
+  if (ok) { unlockSuccess(); } else { showToast('❌ 密码错误'); }
+}
+function unlockSuccess() {
+  unlocked = true;
+  document.getElementById('toolbar').classList.add('unlocked');
+  document.getElementById('themeSwitcher').classList.add('unlocked');
+  document.getElementById('tokenBtn').style.display = 'inline-block';
+  updateTokenStatus();
+  showToast('✅ 已解锁，点击"进入编辑"开始修改');
+}
+
+// ==================== Token 管理 ====================
+function openTokenModal() {
+  document.getElementById('tokenInput').value = getGistToken();
+  updateTokenStatus();
+  document.getElementById('tokenModal').classList.add('show');
+}
+function closeTokenModal() {
+  document.getElementById('tokenModal').classList.remove('show');
+}
+function saveToken() {
+  const token = document.getElementById('tokenInput').value.trim();
+  if (!token) { showToast('❌ Token 不能为空'); return; }
+  setGistToken(token);
+  updateTokenStatus();
+  showToast('✅ Token 已保存');
+  closeTokenModal();
+}
+function updateTokenStatus() {
+  const el = document.getElementById('tokenStatus');
+  if (getGistToken()) {
+    el.className = 'token-status set';
+    el.textContent = '✅ Token 已设置（保存到云端可用）';
+  } else {
+    el.className = 'token-status unset';
+    el.textContent = '⚠️ 未设置 Token，无法保存到云端';
+  }
+}
+
+// ==================== 渲染 ====================
+function render() {
+  const app = document.getElementById('app');
+  let html = '';
+  for (const key in data) {
+    const section = data[key];
+    const addBtn = isEditing && key !== 'sleep' && key !== 'notes' && key !== 'daily'
+      ? `<button class="add-btn visible" onclick="addRow('${key}', 'items')">+ 添加</button>`
+      : '';
+    html += `<div class="card ${section.cls}">
+      <div class="card-title">${section.title}${addBtn}</div>
+      <div class="card-body">`;
+    if (section.items && section.items.length > 0) {
+      html += '<div class="food-list">';
+      section.items.forEach((item, idx) => { html += renderRow(key, 'items', idx, item, section.cls); });
+      html += '</div>';
+    }
+    if (section.sups && section.sups.length > 0) {
+      const supAddBtn = isEditing
+        ? `<button class="add-btn visible" onclick="addRow('${key}', 'sups')" style="margin-left:8px;font-size:11px;padding:1px 8px;">+ 补剂</button>`
+        : '';
+      html += `<div class="divider"></div><div class="sup-label">补剂${supAddBtn}</div><div class="food-list">`;
+      section.sups.forEach((item, idx) => { html += renderRow(key, 'sups', idx, item, section.cls); });
+      html += '</div>';
+    }
+    html += '</div></div>';
+  }
+  app.innerHTML = html;
+}
+function renderRow(sectionKey, listKey, idx, item, cls) {
+  const isBullet = item.name === '•' || item.name === '·';
+  if (isEditing) {
+    const actions = `<div class="row-actions">
+        <button class="row-btn up" onclick="moveRow('${sectionKey}','${listKey}',${idx},-1)">▲</button>
+        <button class="row-btn down" onclick="moveRow('${sectionKey}','${listKey}',${idx},1)">▼</button>
+        <button class="row-btn del" onclick="deleteRow('${sectionKey}','${listKey}',${idx})">×</button>
+      </div>`;
+    return `<div class="food-item ${cls}-row">
+      <div class="edit-cell name" style="flex-shrink:0;" onclick="openEditModal('${sectionKey}','${listKey}',${idx},'name')">${item.name ? escapeHtml(item.name) : '<span class="placeholder">名称</span>'}</div>
+      <div class="edit-cell value" style="flex:1;min-width:50px;" onclick="openEditModal('${sectionKey}','${listKey}',${idx},'value')">${item.value ? escapeHtml(item.value) : '<span class="placeholder">分量/用量</span>'}</div>
+      ${actions}
+    </div>`;
+  }
+  if (isBullet) {
+    return `<div class="food-item ${cls}-row">
+      <span class="item-name" style="color:#d1d5db;flex-shrink:0;">•</span>
+      <span class="item-value" style="flex:1;">${escapeHtml(item.value)}</span>
+    </div>`;
+  }
+  return `<div class="food-item ${cls}-row">
+    <span class="item-name">${escapeHtml(item.name)}</span>
+    <span class="item-sep">·</span>
+    <span class="item-value">${escapeHtml(item.value)}</span>
+  </div>`;
+}
+function escapeHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ==================== 密码弹窗 ====================
+function showPwdModal(title) {
+  return new Promise((resolve) => {
+    pwdResolve = resolve;
+    document.getElementById('pwdTitle').textContent = title;
+    const input = document.getElementById('pwdInput');
+    input.value = '';
+    document.getElementById('pwdModal').classList.add('show');
+    setTimeout(() => input.focus(), 100);
+  });
+}
+function closePwdModal(result) {
+  document.getElementById('pwdModal').classList.remove('show');
+  if (pwdResolve) { pwdResolve(result); pwdResolve = null; }
+}
+function submitPwd() { closePwdModal(document.getElementById('pwdInput').value); }
+document.getElementById('pwdInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') submitPwd();
+  if (e.key === 'Escape') closePwdModal(null);
+});
+
+// ==================== 编辑操作 ====================
+function toggleMode() {
+  if (!isEditing && !unlocked) { showToast('🔒 请连点标题3次并输入密码解锁'); return; }
+  isEditing = !isEditing;
+  const btn = document.getElementById('toggleBtn');
+  const saveBtn = document.getElementById('saveBtn');
+  const changePwdBtn = document.getElementById('changePwdBtn');
+  const badge = document.getElementById('modeBadge');
+  if (isEditing) {
+    btn.innerHTML = '👁 退出编辑'; btn.className = 'btn btn-secondary';
+    saveBtn.style.display = 'inline-block';
+    changePwdBtn.style.display = 'inline-block';
+    badge.innerHTML = '当前模式：<span class="mode-edit">✏️ 编辑模式</span> · 修改后点击"保存到云端"永久生效';
+    document.body.classList.add('editing');
+  } else {
+    btn.innerHTML = '✏️ 进入编辑'; btn.className = 'btn btn-primary';
+    saveBtn.style.display = 'none';
+    changePwdBtn.style.display = 'none';
+    badge.innerHTML = '当前模式：<span class="mode-view">👁 只读查看</span>';
+    document.body.classList.remove('editing');
+  }
+  render();
+}
+
+async function changePassword() {
+  const old = await showPwdModal('🔑 请输入当前密码');
+  if (old === null) return;
+  const okOld = await verifyPassword(old);
+  if (!okOld) { showToast('❌ 当前密码错误'); return; }
+  const new1 = await showPwdModal('🆕 请输入新密码');
+  if (new1 === null || new1 === '') return;
+  const new2 = await showPwdModal('🆕 请再次输入新密码');
+  if (new2 === null) return;
+  if (new1 !== new2) { showToast('❌ 两次输入不一致'); return; }
+  try {
+    if (window.crypto && crypto.subtle) {
+      pendingNewPwd = await makePwdRecord(new1);
+    } else {
+      pendingNewPwd = { salt: 'plain', hash: new1 };
+    }
+  } catch(e) {
+    pendingNewPwd = { salt: 'plain', hash: new1 };
+  }
+  showToast('✅ 密码已修改，请点击"保存到云端"使其永久生效');
+}
+function updateRow(sectionKey, listKey, idx, field, value) { data[sectionKey][listKey][idx][field] = value; }
+
+// ==================== 居中编辑弹窗 ====================
+let editContext = null;
+function openEditModal(sectionKey, listKey, idx, field) {
+  const current = data[sectionKey][listKey][idx][field] || '';
+  const titleMap = { name: '✏️ 编辑名称', value: '✏️ 编辑内容' };
+  document.getElementById('editModalTitle').textContent = titleMap[field] || '编辑';
+  const textarea = document.getElementById('editTextarea');
+  textarea.value = current;
+  document.getElementById('editModal').classList.add('show');
+  editContext = { sectionKey, listKey, idx, field };
+  setTimeout(() => {
+    textarea.focus();
+    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+  }, 100);
+}
+function closeEditModal(confirm) {
+  document.getElementById('editModal').classList.remove('show');
+  if (confirm && editContext) {
+    const newVal = document.getElementById('editTextarea').value;
+    updateRow(editContext.sectionKey, editContext.listKey, editContext.idx, editContext.field, newVal);
+    render();
+  }
+  editContext = null;
+}
+document.getElementById('editTextarea').addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeEditModal(false);
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) closeEditModal(true);
+});
+
+function addRow(sectionKey, listKey) { data[sectionKey][listKey].push({ name: '新食物', value: '0 g' }); render(); showToast('已添加新行，请填写内容'); }
+function deleteRow(sectionKey, listKey, idx) { if (confirm('确定删除这一行吗？')) { data[sectionKey][listKey].splice(idx, 1); render(); showToast('已删除'); } }
+function moveRow(sectionKey, listKey, idx, direction) {
+  const arr = data[sectionKey][listKey]; const newIdx = idx + direction;
+  if (newIdx < 0 || newIdx >= arr.length) return;
+  [arr[idx], arr[newIdx]] = [arr[newIdx], arr[idx]]; render();
+}
+
+// ==================== 保存 ====================
+async function saveData() {
+  await saveToCloud();
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = '饮食计划备份_' + new Date().toLocaleDateString() + '.json';
+  a.click(); URL.revokeObjectURL(url);
+  showToast('📤 JSON 备份已下载');
+}
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!imported || typeof imported !== 'object') throw new Error('格式错误');
+      // 验证基本结构
+      const validKeys = ['sleep','breakfast','lunch','dinner','daily','notes'];
+      const hasValid = Object.keys(imported).some(k => validKeys.includes(k));
+      if (!hasValid) throw new Error('未找到有效的饮食计划数据');
+      data = imported;
+      ORIGINAL_DATA = JSON.parse(JSON.stringify(data));
+      render();
+      showToast('📥 导入成功！请点击"保存到云端"使其永久生效');
+    } catch (err) {
+      showToast('❌ 导入失败：' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+function resetDefault() {
+  if (confirm('确定恢复到上次保存的状态吗？当前修改将丢失！')) {
+    data = JSON.parse(JSON.stringify(ORIGINAL_DATA)); render();
+    showToast('已恢复到上次保存的状态');
+  }
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && isEditing) showToast('💡 记得点击"保存到云端"保存修改');
+});
+
+init();
+</script>
+</body>
+</html>
